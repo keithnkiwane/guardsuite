@@ -1,0 +1,10 @@
+{
+  "name": "guardsuite",
+  "private": true,
+  "description": "GuardSuite company workspace for LeakGuard, KYCGuard, and AMLGuard",
+  "scripts": {
+    "build": "python3 -m pip install -r requirements.txt && python3 scripts/migrate.py",
+    "start": "python3 -m guardsuite",
+    "test": "python3 -m pytest -q"
+  }
+}

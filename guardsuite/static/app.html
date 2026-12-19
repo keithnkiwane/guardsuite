@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GuardSuite workspace</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230B1F3A'/><rect y='13' width='16' height='3' fill='%23D4AF37'/></svg>">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/app">Guard<span>Suite</span></a>
+      <nav class="nav" id="nav">
+        <a href="/app" data-route="overview">Overview</a>
+        <a href="/app/leakguard" data-route="leakguard">LeakGuard</a>
+        <a href="/app/kycguard" data-route="kycguard">KYCGuard</a>
+        <a href="/app/amlguard" data-route="amlguard">AMLGuard</a>
+        <a href="/app/history" data-route="history">History</a>
+        <a href="/app/audit" data-route="audit">Audit</a>
+        <a href="/app/mcp" data-route="mcp">MCP Server</a>
+        <button class="linkish" id="logout" type="button">Sign out</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <p class="mute">Loading workspace…</p>
+  </main>
+  <footer class="site" id="company-line"></footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

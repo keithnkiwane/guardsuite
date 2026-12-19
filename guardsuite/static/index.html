@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GuardSuite · company risk workspace</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230B1F3A'/><rect y='13' width='16' height='3' fill='%23D4AF37'/></svg>">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">Guard<span>Suite</span></a>
+      <div class="nav"><a href="#signin">Sign in</a></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <p class="badge">COMPANY ACCOUNTS</p>
+      <h1>Revenue leakage, KYC screening, and AML triage in one workspace.</h1>
+      <p class="lead">GuardSuite brings LeakGuard, KYCGuard, and AMLGuard together for a company team. Each account keeps its own saved runs, analyst decisions, and audit trail.</p>
+      <div class="row-actions">
+        <button class="gold" id="sample-btn" type="button">Explore with sample workspace</button>
+        <a class="btn secondary" href="#signin">Sign in</a>
+      </div>
+      <p class="notice"><strong>SYNTHETIC DATA.</strong> The sample workspace is preloaded with synthetic test records. Sample numbers reflect synthetic test data, not a live bank or client.</p>
+      <p class="error" id="landing-error"></p>
+    </section>
+    <section class="grid three">
+      <article class="card">
+        <h2>LeakGuard</h2>
+        <p>Deterministic billing and revenue-leakage detection across agreements, events, charges, and settlements.</p>
+      </article>
+      <article class="card">
+        <h2>KYCGuard</h2>
+        <p>Deterministic applicant screening with explainable flags for documents, watch lists, duplicates, and shared-contact rings.</p>
+      </article>
+      <article class="card">
+        <h2>AMLGuard</h2>
+        <p>Alert triage with explainable scores, a transfer-network view, analyst dispositions, and draft SAR text stamped DRAFT.</p>
+      </article>
+    </section>
+    <section class="card" style="margin-top:28px">
+      <h2>MCP Server</h2>
+      <p>AI agents can call LeakGuard, KYCGuard, and AMLGuard as MCP tools. Start the stdio server with <code>python -m guardsuite.mcp</code>, or read the tool catalog at <a href="/api/mcp/tools">/api/mcp/tools</a>.</p>
+      <p class="mute">Built-in samples used by those tools are SYNTHETIC DATA.</p>
+    </section>
+    <section class="grid two" id="signin" style="margin-top:28px">
+      <form class="card" id="login-form">
+        <h2>Sign in</h2>
+        <label for="login-email">Work email</label>
+        <input id="login-email" name="email" type="email" autocomplete="username" required>
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        <div class="row-actions"><button type="submit">Sign in</button></div>
+      </form>
+      <form class="card" id="signup-form">
+        <h2>Create a company account</h2>
+        <label for="company-name">Company name</label>
+        <input id="company-name" name="company_name" required>
+        <label for="signup-email">Work email</label>
+        <input id="signup-email" name="email" type="email" autocomplete="username" required>
+        <label for="signup-password">Password</label>
+        <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="10" required>
+        <p class="mute">Use at least 10 characters. The password is stored only as a salted hash.</p>
+        <div class="row-actions"><button type="submit">Create account</button></div>
+      </form>
+    </section>
+  </main>
+  <footer class="site">GuardSuite runs the published LeakGuard, KYCGuard, and AMLGuard engines. Detection stays deterministic.</footer>
+  <script src="/static/landing.js"></script>
+</body>
+</html>
