@@ -15,21 +15,6 @@ function showError(err) {
   errorBox.textContent = err.message || String(err);
 }
 
-document.getElementById("sample-btn").addEventListener("click", async () => {
-  errorBox.textContent = "";
-  const button = document.getElementById("sample-btn");
-  button.disabled = true;
-  button.textContent = "Opening sample workspace…";
-  try {
-    await post("/api/sample-workspace");
-    location.href = "/app";
-  } catch (err) {
-    showError(err);
-    button.disabled = false;
-    button.textContent = "Explore with sample workspace";
-  }
-});
-
 document.getElementById("login-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   errorBox.textContent = "";

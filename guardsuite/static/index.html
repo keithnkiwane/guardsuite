@@ -12,6 +12,7 @@
     <div class="topbar-inner">
       <a class="brand" href="/">Guard<span>Suite</span></a>
       <div class="nav"><a href="#signin">Sign in</a></div>
+      <img class="clientforge-logo" src="/static/clientforge-logo.webp" alt="ClientForge">
     </div>
   </header>
   <main class="wrap">
@@ -19,11 +20,13 @@
       <p class="badge">COMPANY ACCOUNTS</p>
       <h1>Revenue leakage, KYC screening, and AML triage in one workspace.</h1>
       <p class="lead">GuardSuite brings LeakGuard, KYCGuard, and AMLGuard together for a company team. Each account keeps its own saved runs, analyst decisions, and audit trail.</p>
+      <p class="lead">Free audit first. Paid pilot and billing after, from $1,000 to $1,500. Run a free audit on your CSV or JSON export in this live system, then request a paid pilot if you want a 30-day cadence.</p>
       <div class="row-actions">
-        <button class="gold" id="sample-btn" type="button">Explore with sample workspace</button>
-        <a class="btn secondary" href="#signin">Sign in</a>
+        <a class="btn gold" href="#signin">Sign in to open the workspace</a>
+        <a class="btn secondary" href="#pilot">Pilot and billing</a>
       </div>
-      <p class="notice"><strong>SYNTHETIC DATA.</strong> The sample workspace is preloaded with synthetic test records. Sample numbers reflect synthetic test data, not a live bank or client.</p>
+      <p class="notice"><strong>SYNTHETIC DATA.</strong> After you sign in with your email, the workspace is preloaded with synthetic test records for LeakGuard, KYCGuard, and AMLGuard. Sample numbers reflect synthetic test data, not a live bank or client.</p>
+      <p class="notice">GuardSuite findings need human review. They are not legal or financial decisions. Read the <a href="/disclaimer">disclaimer</a>.</p>
       <p class="error" id="landing-error"></p>
     </section>
     <section class="grid three">
@@ -39,6 +42,22 @@
         <h2>AMLGuard</h2>
         <p>Alert triage with explainable scores, a transfer-network view, analyst dispositions, and draft SAR text stamped DRAFT.</p>
       </article>
+    </section>
+    <section class="card" id="pilot" style="margin-top:28px">
+      <h2>Free audit first. Paid pilot after.</h2>
+      <p>Step 1 is free. Sign in with your email, upload a CSV or JSON export, and read the deterministic findings and executive summary report.</p>
+      <p>Step 2 is a paid pilot. After the audit report is ready, open Pilot and Billing and choose one of two tiers.</p>
+      <div class="grid two">
+        <article>
+          <h3>$1,000 Single-Engine Pilot</h3>
+          <p>Choice of LeakGuard, KYCGuard, or AMLGuard. 30-day audit cadence on client exports.</p>
+        </article>
+        <article>
+          <h3>$1,500 Full GuardSuite Pilot</h3>
+          <p>All 3 engines plus cross-engine correlation. 30-day audit cadence.</p>
+        </article>
+      </div>
+      <p class="mute">Payment can be requested by Bank Wire, Airtm, or Direct Invoice. The invoice is billed by Keith Nkiwane, Independent Consultant (ClientForge Systems).</p>
     </section>
     <section class="card" style="margin-top:28px">
       <h2>MCP Server</h2>
@@ -63,11 +82,23 @@
         <label for="signup-password">Password</label>
         <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="10" required>
         <p class="mute">Use at least 10 characters. The password is stored only as a salted hash.</p>
+        <p class="mute">By creating an account you agree to the <a href="/terms">Terms of use</a> and <a href="/privacy">Privacy policy</a>.</p>
         <div class="row-actions"><button type="submit">Create account</button></div>
       </form>
     </section>
   </main>
-  <footer class="site">GuardSuite runs the published LeakGuard, KYCGuard, and AMLGuard engines. Detection stays deterministic.</footer>
+  <footer class="site">
+    <p>GuardSuite runs the published LeakGuard, KYCGuard, and AMLGuard engines. Detection stays deterministic. This is a live system.</p>
+    <nav class="footer-links">
+      <a href="/privacy">Privacy policy</a>
+      <a href="/cookies">Cookies and browser storage</a>
+      <a href="/terms">Terms of use</a>
+      <a href="/disclaimer">Disclaimer</a>
+      <a href="/privacy-request">Request your data or deletion</a>
+      <button type="button" class="linkish" data-consent-open>Cookie preferences</button>
+    </nav>
+  </footer>
   <script src="/static/landing.js"></script>
+  <script src="/static/consent.js"></script>
 </body>
 </html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy · GuardSuite</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230B1F3A'/><rect y='13' width='16' height='3' fill='%23D4AF37'/></svg>">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">Guard<span>Suite</span></a>
+      <div class="nav"><a href="/">Home</a></div>
+      <img class="clientforge-logo" src="/static/clientforge-logo.webp" alt="ClientForge">
+    </div>
+  </header>
+  <main class="wrap legal">
+    <section class="hero">
+      <p class="badge">PRIVACY POLICY</p>
+      <h1>How GuardSuite handles data</h1>
+      <p class="lead">This notice describes what the live GuardSuite system stores and why. It is based on the current app. It is not a claim of full legal compliance.</p>
+    </section>
+    <article class="card">
+      <h2>Who is responsible</h2>
+      <p>GuardSuite is run by Keith Nkiwane in Monrovia, Liberia. For privacy requests, email <a href="mailto:keithnkiwane48@gmail.com">keithnkiwane48@gmail.com</a> or use the <a href="/privacy-request">data request form</a>.</p>
+      <p>Invoices for a paid pilot are billed by Keith Nkiwane, Independent Consultant (ClientForge Systems). That billing name is not a statement that a separate registered company operates this site.</p>
+
+      <h2>What GuardSuite is</h2>
+      <p>GuardSuite is a live company workspace for LeakGuard, KYCGuard, and AMLGuard. A company signs in with an email and password. Each account keeps its own saved runs, analyst decisions, and audit trail. After sign-in, the workspace is preloaded with SYNTHETIC DATA sample runs. Those sample numbers are synthetic test data, not a live bank or client.</p>
+
+      <h2>Account and sign-in data</h2>
+      <ul>
+        <li>Company name, work email, and a salted password hash. The password itself is not stored.</li>
+        <li>A session record on the server, and a sign-in cookie named <code>guardsuite_session</code> in the browser. The cookie lasts 14 days or until sign-out.</li>
+        <li>A visitor record for the owner view: email, company name, first sign-in, last activity, and sign-in count.</li>
+      </ul>
+
+      <h2>Workspace and upload data</h2>
+      <ul>
+        <li>CSV or JSON files, and KYC form fields, that a signed-in user uploads or enters. The server reads those records to run the engine.</li>
+        <li>Saved engine results, titles, summaries, analyst decisions, and notes.</li>
+        <li>A hash-chained audit trail of workspace events.</li>
+        <li>Pilot requests: company name, contact name, work email, chosen tier, engine, amount, and payment method.</li>
+      </ul>
+      <p>Uploaded files are processed to produce a saved run. GuardSuite does not keep a separate public file library of those uploads.</p>
+
+      <h2>Cookies, browser storage, and caches</h2>
+      <p>GuardSuite uses the essential sign-in cookie and stores the cookie choice in the browser. It does not use advertising cookies, analytics, or third-party tracking scripts. Private workspace pages and company API responses are marked so shared caches should not keep them. Details are on the <a href="/cookies">cookie and browser storage notice</a>.</p>
+
+      <h2>Rate limiting</h2>
+      <p>To slow repeated sign-in and engine requests, GuardSuite stores a short-lived hit record that can include an IP address. Those records are removed after the short check window used by the app.</p>
+
+      <h2>MCP and AI clients</h2>
+      <p>GuardSuite includes an MCP server so an AI client can call the same engines. The public catalog at <code>/api/mcp/tools</code> lists tool names and schemas. A remote client can call <code>POST /mcp/{key}</code> only with the MCP key. Records sent through that endpoint are processed on the GuardSuite server and the engine result is returned to the caller. Those MCP results are not saved into a company workspace. Built-in MCP samples are SYNTHETIC DATA.</p>
+      <p>The engines themselves are deterministic. GuardSuite does not send uploaded company records to an outside AI model to compute LeakGuard, KYCGuard, or AMLGuard results.</p>
+
+      <h2>Who can see the data</h2>
+      <ul>
+        <li>People signed in to a company account can see that company's workspace.</li>
+        <li>The GuardSuite owner can see the visitor sign-in list and privacy requests.</li>
+        <li>The hosting provider that serves the live site and its database can process the data needed to run the app. GuardSuite does not sell account or workspace data.</li>
+      </ul>
+
+      <h2>How long records are kept</h2>
+      <p>Account, workspace, pilot, visitor, and privacy request records stay until the account is deleted or a deletion request is completed. Session cookies last 14 days. This notice does not invent a longer fixed retention period.</p>
+
+      <h2>Access and deletion</h2>
+      <p>A signed-in user can download a copy of the workspace records and can delete the account from the Privacy page in the workspace. Anyone can also send an access or deletion request through the <a href="/privacy-request">data request form</a> or by email. A request is stored so it can be handled. GuardSuite does not confirm whether an email already has an account when a public request is sent.</p>
+
+      <h2>Findings need human review</h2>
+      <p>LeakGuard, KYCGuard, and AMLGuard findings need human review. They are not legal, compliance, sanctions, or financial decisions. Draft SAR text is a draft for analyst review and is not a filed report. Read the <a href="/disclaimer">disclaimer</a>.</p>
+
+      <h2>Contact</h2>
+      <p>Keith Nkiwane, Monrovia, Liberia. Email: <a href="mailto:keithnkiwane48@gmail.com">keithnkiwane48@gmail.com</a>.</p>
+    </article>
+  </main>
+  <footer class="site">
+    <p>GuardSuite is a live system. Findings need human review and are not legal or financial decisions.</p>
+    <nav class="footer-links">
+      <a href="/privacy">Privacy policy</a>
+      <a href="/cookies">Cookies and browser storage</a>
+      <a href="/terms">Terms of use</a>
+      <a href="/disclaimer">Disclaimer</a>
+      <a href="/privacy-request">Request your data or deletion</a>
+      <button type="button" class="linkish" data-consent-open>Cookie preferences</button>
+    </nav>
+  </footer>
+  <script src="/static/consent.js"></script>
+</body>
+</html>

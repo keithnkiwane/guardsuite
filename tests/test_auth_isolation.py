@@ -35,7 +35,7 @@ def test_company_isolation(client):
     hidden = client.get(f"/api/runs/{run_id}")
     assert hidden.status_code == 404
     overview = client.get("/api/overview").json()
-    assert overview["total_runs"] == 0
+    assert overview["total_runs"] == 3
     stolen = client.post(f"/api/runs/{run_id}/review", json={"item_id": "x", "decision": "REVIEWED"})
     assert stolen.status_code == 404
 
@@ -49,43 +49,22 @@ def test_cross_site_write_is_refused(client):
     assert response.status_code == 403
 
 
-def test_sample_workspace_signs_in(client):
+def test_anonymous_sample_workspace_is_closed(client):
     response = client.post("/api/sample-workspace")
-    assert response.status_code == 200, response.text
-    company = response.json()["company"]
-    assert company["is_sample"] == 1
-    overview = client.get("/api/overview").json()
-    assert overview["total_runs"] == 3
-    modules = {run["module"] for run in overview["recent_runs"]}
-    assert modules == {"leakguard", "kycguard", "amlguard"}
+    assert response.status_code == 401
+    workspace = client.get("/app", follow_redirects=False)
+    assert workspace.status_code == 302
+    assert workspace.headers["location"] == "/"
 
 
-def test_sample_workspaces_are_isolated(client):
-    first = client.post("/api/sample-workspace")
-    assert first.status_code == 200, first.text
-    first_company = first.json()["company"]
+def test_signed_in_workspaces_are_isolated(client):
+    signup(client, email="a@alpha.test", name="Alpha Ltd")
     first_run = client.get("/api/overview").json()["recent_runs"][0]["id"]
     client.post("/api/logout")
 
-    second = client.post("/api/sample-workspace")
-    assert second.status_code == 200, second.text
-    second_company = second.json()["company"]
-    assert second_company["id"] != first_company["id"]
-    assert second_company["email"] != first_company["email"]
+    signup(client, email="b@beta.test", name="Beta Ltd")
     hidden = client.get(f"/api/runs/{first_run}")
     assert hidden.status_code == 404
     overview = client.get("/api/overview").json()
     assert overview["total_runs"] == 3
     assert all(run["id"] != first_run for run in overview["recent_runs"])
-
-
-def test_expired_sample_workspace_is_removed(client):
-    opened = client.post("/api/sample-workspace")
-    assert opened.status_code == 200, opened.text
-    company_id = opened.json()["company"]["id"]
-    from guardsuite import db, seed
-
-    db.execute("UPDATE sessions SET expires_at = ? WHERE company_id = ?", ("2000-01-01T00:00:00+00:00", company_id))
-    seed.cleanup_sample_workspaces()
-    assert db.query_one("SELECT id FROM companies WHERE id = ?", (company_id,)) is None
-    assert db.query_one("SELECT id FROM runs WHERE company_id = ?", (company_id,)) is None

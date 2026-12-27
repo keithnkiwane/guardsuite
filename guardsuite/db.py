@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .paths import MIGRATIONS, ROOT
 
-_lock = threading.Lock()
+_lock = threading.RLock()
 _conn = None
 _kind = None
 
@@ -40,44 +40,78 @@ def _adapt(sql: str) -> str:
     return sql
 
 
-def connect():
-    global _conn, _kind
-    with _lock:
-        wanted = kind()
-        if _conn is not None and _kind == wanted:
-            return _conn
-        if published() and not database_url():
-            building = os.environ.get("npm_lifecycle_event") == "build"
-            if not building:
-                raise RuntimeError("DATABASE_URL is not set")
-        if wanted == "postgres":
-            import psycopg
-            from psycopg.rows import dict_row
+def _alive(conn) -> bool:
+    if conn is None:
+        return False
+    if _kind == "postgres":
+        return not conn.closed and not conn.broken
+    return True
 
-            _conn = psycopg.connect(database_url(), row_factory=dict_row, autocommit=True)
-        else:
-            path = sqlite_path()
-            path.parent.mkdir(parents=True, exist_ok=True)
-            conn = sqlite3.connect(path, check_same_thread=False)
-            conn.row_factory = sqlite3.Row
-            conn.execute("PRAGMA foreign_keys = ON")
-            conn.execute("PRAGMA journal_mode = WAL")
-            _conn = conn
-        _kind = wanted
-        migrate(_conn)
+
+def _drop_locked() -> None:
+    global _conn, _kind
+    if _conn is not None:
+        try:
+            _conn.close()
+        except Exception:
+            pass
+    _conn = None
+    _kind = None
+
+
+def _connection_lost(exc: BaseException) -> bool:
+    if isinstance(exc, sqlite3.ProgrammingError) and "closed" in str(exc).lower():
+        return True
+    module = type(exc).__module__
+    return module.startswith("psycopg") and type(exc).__name__ in {"OperationalError", "InterfaceError"}
+
+
+def connect():
+    with _lock:
+        return _connect_locked()
+
+
+def _connect_locked():
+    global _conn, _kind
+    wanted = kind()
+    if _conn is not None and _kind == wanted and _alive(_conn):
         return _conn
+    if _conn is not None:
+        _drop_locked()
+    if published() and not database_url():
+        building = os.environ.get("npm_lifecycle_event") == "build"
+        if not building:
+            raise RuntimeError("DATABASE_URL is not set")
+    if wanted == "postgres":
+        import psycopg
+        from psycopg.rows import dict_row
+
+        _conn = psycopg.connect(
+            database_url(),
+            row_factory=dict_row,
+            autocommit=True,
+            connect_timeout=8,
+            keepalives=1,
+            keepalives_idle=30,
+            keepalives_interval=10,
+            keepalives_count=3,
+        )
+    else:
+        path = sqlite_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(path, check_same_thread=False)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
+        conn.execute("PRAGMA journal_mode = WAL")
+        _conn = conn
+    _kind = wanted
+    migrate(_conn)
+    return _conn
 
 
 def reset_for_tests() -> None:
-    global _conn, _kind
     with _lock:
-        if _conn is not None:
-            try:
-                _conn.close()
-            except Exception:
-                pass
-        _conn = None
-        _kind = None
+        _drop_locked()
 
 
 def migrate(conn) -> None:
@@ -122,18 +156,36 @@ def _statements(sql: str) -> list[str]:
     return parts
 
 
-def execute(sql: str, params: tuple | list = ()):
-    conn = connect()
+def _execute_locked(sql: str, params: tuple | list):
+    conn = _connect_locked()
     cur = conn.execute(_adapt(sql), tuple(params))
     if kind() == "sqlite":
         conn.commit()
     return cur
 
 
+def execute(sql: str, params: tuple | list = ()):
+    with _lock:
+        try:
+            return _execute_locked(sql, params)
+        except Exception as exc:
+            if not _connection_lost(exc):
+                raise
+            _drop_locked()
+            return _execute_locked(sql, params)
+
+
 def query(sql: str, params: tuple | list = ()) -> list[dict]:
-    cur = execute(sql, params)
-    rows = cur.fetchall()
-    return [dict(row) for row in rows]
+    with _lock:
+        try:
+            cur = _execute_locked(sql, params)
+        except Exception as exc:
+            if not _connection_lost(exc):
+                raise
+            _drop_locked()
+            cur = _execute_locked(sql, params)
+        rows = cur.fetchall()
+        return [dict(row) for row in rows]
 
 
 def query_one(sql: str, params: tuple | list = ()) -> dict | None:

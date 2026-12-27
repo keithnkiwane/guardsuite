@@ -16,17 +16,35 @@
         <a href="/app/leakguard" data-route="leakguard">LeakGuard</a>
         <a href="/app/kycguard" data-route="kycguard">KYCGuard</a>
         <a href="/app/amlguard" data-route="amlguard">AMLGuard</a>
+        <a href="/app/correlation" data-route="correlation">Cross-Engine Risk</a>
+        <a href="/app/pilot" data-route="pilot">Pilot &amp; Billing</a>
         <a href="/app/history" data-route="history">History</a>
         <a href="/app/audit" data-route="audit">Audit</a>
         <a href="/app/mcp" data-route="mcp">MCP Server</a>
+        <a href="/app/privacy" data-route="privacy">Privacy</a>
+        <a href="/app/visitors" data-route="visitors" id="visitors-link" hidden>Visitors</a>
+        <a href="/app/privacy-requests" data-route="privacy-requests" id="privacy-requests-link" hidden>Privacy requests</a>
         <button class="linkish" id="logout" type="button">Sign out</button>
       </nav>
+      <img class="clientforge-logo" src="/static/clientforge-logo.webp" alt="ClientForge">
     </div>
   </header>
   <main class="wrap" id="main">
     <p class="mute">Loading workspace…</p>
   </main>
-  <footer class="site" id="company-line"></footer>
+  <footer class="site">
+    <p id="company-line"></p>
+    <p>GuardSuite findings need human review. They are not legal or financial decisions.</p>
+    <nav class="footer-links">
+      <a href="/privacy">Privacy policy</a>
+      <a href="/cookies">Cookies and browser storage</a>
+      <a href="/terms">Terms of use</a>
+      <a href="/disclaimer">Disclaimer</a>
+      <a href="/privacy-request">Request your data or deletion</a>
+      <button type="button" class="linkish" data-consent-open>Cookie preferences</button>
+    </nav>
+  </footer>
   <script src="/static/app.js"></script>
+  <script src="/static/consent.js"></script>
 </body>
 </html>

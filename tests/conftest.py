@@ -12,9 +12,13 @@ from guardsuite.app import _hits, create_app
 def client(tmp_path, monkeypatch):
     db_path = tmp_path / "test.sqlite"
     monkeypatch.setenv("GUARDSUITE_SQLITE", str(db_path))
+    monkeypatch.setenv("GUARDSUITE_OWNER_EMAIL", "owner@guardsuite.test")
     monkeypatch.delenv("DATABASE_URL", raising=False)
     db.reset_for_tests()
     _hits.clear()
+    from guardsuite import seed
+
+    seed._TEMPLATE = None
     app = create_app(skip_seed=True)
     with TestClient(app, headers={"Sec-Fetch-Site": "same-origin"}) as test_client:
         yield test_client

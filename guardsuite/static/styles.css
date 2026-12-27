@@ -38,7 +38,7 @@ button.secondary, .btn.secondary {
   background: var(--white);
   color: var(--navy);
 }
-button.gold {
+a.btn.gold, button.gold {
   background: var(--gold);
   border-color: var(--gold);
   color: var(--navy);
@@ -73,6 +73,13 @@ label { display: block; font-size: 0.86rem; color: var(--mute); margin: 10px 0 4
 }
 .brand { font-size: 1.35rem; color: var(--white); text-decoration: none; }
 .brand span { color: var(--gold); }
+.clientforge-logo {
+  height: 44px;
+  width: auto;
+  display: block;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
 .nav { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .nav a, .nav button.linkish {
   color: var(--white);
@@ -137,6 +144,62 @@ footer.site {
   color: var(--mute);
   font-size: 0.88rem;
 }
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 10px;
+}
+.footer-links a, .footer-links button.linkish {
+  color: var(--navy);
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.legal h1 { margin-top: 0; }
+.legal h2 { margin-top: 28px; }
+.legal ul { padding-left: 1.2rem; }
+.consent-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: rgba(11, 31, 58, 0.28);
+  padding: 16px;
+  max-height: 100vh;
+  overflow: auto;
+}
+.consent-card {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--gold);
+  padding: 18px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+}
+.consent-card h2 { margin-top: 0; }
+.consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  position: sticky;
+  bottom: 0;
+  background: var(--white);
+  padding-top: 8px;
+}
+.consent-actions button {
+  min-width: 120px;
+  background: var(--navy);
+  color: var(--white);
+  border: 1px solid var(--navy);
+}
 .stack { display: grid; gap: 12px; }
 code, pre.code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -151,6 +214,7 @@ pre.code {
 .hidden { display: none; }
 @media (max-width: 860px) {
   .grid.three, .grid.two, .split { grid-template-columns: 1fr; }
-  .topbar-inner { align-items: flex-start; flex-direction: column; }
+  .topbar-inner { align-items: center; flex-wrap: wrap; }
+  .clientforge-logo { height: 34px; }
   .hero { padding-top: 28px; }
 }

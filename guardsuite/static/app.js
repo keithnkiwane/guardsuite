@@ -46,11 +46,33 @@ function notice(synthetic) {
   return `<p class="notice"><span class="badge">SYNTHETIC DATA</span> Sample numbers reflect synthetic test data, not a live bank or client.</p>`;
 }
 
+function reviewNotice() {
+  return `<p class="notice">GuardSuite findings need human review. They are not legal or financial decisions.</p>`;
+}
+
+function uploadNotice() {
+  return `<p class="notice">Only upload records your company is allowed to process. GuardSuite reads the file on the server to run the engine and saves the run in this company workspace. Findings need human review and are not legal or financial decisions.</p>`;
+}
+
 function downloadLinks(run) {
-  return `<div class="row-actions">
-    <a class="btn secondary" href="/api/runs/${esc(run.id)}/report?format=json">Download JSON</a>
-    <a class="btn secondary" href="/api/runs/${esc(run.id)}/report?format=csv">Download CSV</a>
-    <a class="btn secondary" href="/api/runs/${esc(run.id)}/report?format=html">Download HTML</a>
+  return `<section class="card" style="margin:16px 0">
+    <h2>Executive summary report</h2>
+    <p class="mute">These files come from the saved engine run. The free audit is complete when this report is ready.</p>
+    <div class="row-actions">
+      <a class="btn secondary" href="/api/runs/${esc(run.id)}/report?format=json">Download JSON</a>
+      <a class="btn secondary" href="/api/runs/${esc(run.id)}/report?format=csv">Download CSV</a>
+      <a class="btn secondary" href="/api/runs/${esc(run.id)}/report?format=html">Download HTML report</a>
+    </div>
+    ${pilotCta()}
+  </section>`;
+}
+
+function pilotCta() {
+  return `<div class="notice">
+    <p><strong>Paid pilot and billing, $1,000 to $1,500.</strong> After this free audit, you can request a 30-day pilot.</p>
+    <div class="row-actions">
+      <a class="btn gold" href="/app/pilot">Open Pilot and Billing</a>
+    </div>
   </div>`;
 }
 
@@ -75,6 +97,7 @@ async function loadOverview() {
       <h1>${esc(data.company.name)}</h1>
       <p class="lead">Executive summary across the three engines. Every figure below is read from a saved run computed by the real engine.</p>
       ${data.company.is_sample ? notice(true) : ""}
+      ${reviewNotice()}
     </section>
     <section class="grid three">
       <article class="card"><div class="mute">Saved runs</div><div class="metric">${data.total_runs}</div></article>
@@ -98,6 +121,11 @@ async function loadOverview() {
       }).join("")}
     </section>
     <section class="card" style="margin-top:16px">
+      <h2>Free audit first. Paid pilot after.</h2>
+      <p>Run LeakGuard, KYCGuard, or AMLGuard on a CSV or JSON export at no charge. When the executive summary report is ready, request a paid pilot for $1,000 or $1,500.</p>
+      <div class="row-actions"><a class="btn gold" href="/app/pilot">Open Pilot and Billing</a></div>
+    </section>
+    <section class="card" style="margin-top:16px">
       <h2>Recent runs</h2>
       ${data.recent_runs.length ? `<div class="table-wrap"><table><thead><tr><th>When</th><th>Module</th><th>Title</th><th>Source</th></tr></thead><tbody>
         ${data.recent_runs.map((run) => `<tr>
@@ -114,6 +142,7 @@ function leakControls() {
   return `<section class="card">
     <h2>New LeakGuard run</h2>
     <p class="mute">The live engine reads agreements, events, charges, and optional settlements or approvers.</p>
+    ${uploadNotice()}
     <label for="leak-pack">Industry pack</label>
     <select id="leak-pack">
       <option value="banking">Banking</option>
@@ -173,6 +202,7 @@ function renderLeak(run) {
 function kycControls() {
   return `<section class="card">
     <h2>New KYCGuard run</h2>
+    ${uploadNotice()}
     <div class="row-actions"><button type="button" id="kyc-sample">Screen synthetic applicants</button></div>
     <form id="kyc-upload">
       <label for="kyc-file">Upload applicant CSV</label>
@@ -236,7 +266,7 @@ function renderKyc(run) {
 function kycDetail(row, review) {
   return `<h3>${esc(row.full_name || row.applicant_id)}</h3>
     <p class="${esc(row.decision)}">${esc(row.decision)} · ${esc(row.next_step)}</p>
-    ${(row.findings || []).map((finding) => `<p><strong>${esc(finding.check)}</strong> — ${esc(finding.summary)}</p>`).join("") || "<p>No findings.</p>"}
+    ${(row.findings || []).map((finding) => `<p><strong>${esc(finding.check)}</strong>. ${esc(finding.summary)}</p>`).join("") || "<p>No findings.</p>"}
     ${(row.cleared || []).length ? `<p class="mute">Cleared near-matches: ${row.cleared.map((c) => esc(c.reason)).join("; ")}</p>` : ""}
     ${review ? `<p>Analyst decision: <strong>${esc(review.decision)}</strong></p>` : `
       <div class="row-actions">
@@ -250,6 +280,7 @@ function amlControls() {
   return `<section class="card">
     <h2>New AMLGuard run</h2>
     <p class="mute">The engine generates alerts from transaction rules, scores them, and applies AUTO_CLEAR, REVIEW, or ESCALATE.</p>
+    ${uploadNotice()}
     <div class="row-actions"><button type="button" id="aml-sample">Run synthetic alerts</button></div>
     <form id="aml-upload" class="stack">
       <label>customers.csv</label><input type="file" name="customers" accept=".csv,text/csv">
@@ -510,6 +541,31 @@ async function loadHistory() {
     </tbody></table></div>`;
 }
 
+async function loadCorrelation() {
+  const data = await api("/api/correlation");
+  const entities = data.entities || [];
+  main.innerHTML = `<section class="hero">
+      <p class="badge">CROSS-ENGINE RISK</p>
+      <h1>Entities flagged by more than one engine</h1>
+      <p class="lead">Matches use account ID, customer ID, and normalized name. Every amount, decision, and alert below is taken from the saved LeakGuard, KYCGuard, and AMLGuard runs.</p>
+      ${data.synthetic ? notice(true) : ""}
+    </section>
+    <section class="grid three">
+      <article class="card"><div class="mute">Matched entities</div><div class="metric">${data.matched_entities}</div></article>
+      <article class="card"><div class="mute">Three-engine overlaps</div><div class="metric">${data.three_engine_matches}</div></article>
+      <article class="card"><div class="mute">Two-engine overlaps</div><div class="metric">${data.two_engine_matches}</div></article>
+    </section>
+    <p class="mute">${esc(data.tier_rule || "")}</p>
+    ${entities.length ? entities.map((entity) => `<article class="card" style="margin-top:16px">
+      <h2>${esc((entity.names[0] || entity.account_ids[0] || "Matched entity"))}</h2>
+      <p><strong>${esc(entity.combined_tier)}</strong> · ${entity.engine_count} engines · LeakGuard exposure USD ${money(entity.leakguard_exposure_usd)}</p>
+      <p class="mute">${esc(entity.account_ids.join(", "))}</p>
+      ${entity.leakguard.length ? `<p>LeakGuard: ${entity.leakguard.map((row) => `${esc(row.rule)} · USD ${money(row.estimated_loss_usd)} · ${esc((row.affected_ids || []).join(", "))}`).join("; ")}</p>` : ""}
+      ${entity.kycguard.length ? `<p>KYCGuard: ${entity.kycguard.map((row) => `${esc(row.decision)} · ${esc((row.reasons || []).join("; "))}`).join("; ")}</p>` : ""}
+      ${entity.amlguard.length ? `<p>AMLGuard: ${entity.amlguard.map((row) => `alert ${esc(row.alert_id)} · ${esc(row.action)} · ${esc(row.rule)} · score ${Number(row.score).toFixed(3)} · ring members ${esc(row.ring_members)}`).join("; ")}</p>` : ""}
+    </article>`).join("") : `<p class="notice">No entity is flagged by more than one engine in the latest saved runs.</p>`}`;
+}
+
 async function loadMcp() {
   const data = await api("/api/mcp/tools");
   main.innerHTML = `<section class="hero">
@@ -536,6 +592,200 @@ async function loadMcp() {
     </tbody></table></div>`;
 }
 
+function moneyWhole(value) {
+  return Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
+}
+
+function pilotForm(offer, company) {
+  return `<form class="card" id="pilot-form">
+    <h2>Request a paid pilot</h2>
+    <label for="pilot-company">Company name</label>
+    <input id="pilot-company" name="company_name" value="${esc(company.name || "")}" required>
+    <label for="pilot-contact">Contact name</label>
+    <input id="pilot-contact" name="contact_name" required>
+    <label for="pilot-email">Work email</label>
+    <input id="pilot-email" name="work_email" type="email" value="${esc(company.email || "")}" required>
+    <label for="pilot-tier">Selected tier</label>
+    <select id="pilot-tier" name="tier" required>
+      <option value="single">$1,000 Single-Engine Pilot</option>
+      <option value="full">$1,500 Full GuardSuite Pilot</option>
+    </select>
+    <div id="pilot-engine-wrap">
+      <label for="pilot-engine">Engine for the $1,000 pilot</label>
+      <select id="pilot-engine" name="engine">
+        ${offer.engines.map((engine) => `<option value="${esc(engine.id)}">${esc(engine.label)}</option>`).join("")}
+      </select>
+    </div>
+    <label for="pilot-payment">Preferred payment method</label>
+    <select id="pilot-payment" name="payment_method" required>
+      ${offer.payment_methods.map((method) => `<option value="${esc(method.id)}">${esc(method.label)}</option>`).join("")}
+    </select>
+    <p class="mute">The invoice is billed by ${esc(offer.billed_by)}.</p>
+    <div class="row-actions"><button type="submit">Submit pilot request</button></div>
+    <p class="error" id="pilot-error"></p>
+  </form>`;
+}
+
+function pilotConfirmation(saved) {
+  return `<section class="card" id="pilot-confirmation">
+    <p class="badge live">PILOT REQUEST SAVED</p>
+    <h2>Invoice and Pilot Summary</h2>
+    <p>Your pilot request is saved in this company workspace. You can print or download the invoice.</p>
+    <p>Billed by ${esc(saved.billed_by)}</p>
+    <p>Invoice number: ${esc(saved.invoice_number)}</p>
+    <p>${esc(saved.company_name)}. ${esc(saved.contact_name)}. ${esc(saved.work_email)}</p>
+    <p>${esc(saved.tier_name)}. ${esc(saved.engine_label)}. USD ${moneyWhole(saved.amount_usd)}.</p>
+    <p>Preferred payment method: ${esc(saved.payment_label)}</p>
+    <p class="mute">${esc(saved.status)}</p>
+    <div class="row-actions">
+      <a class="btn" href="/api/pilot/requests/${esc(saved.id)}/invoice?format=print" target="_blank" rel="noopener">Print invoice</a>
+      <a class="btn secondary" href="/api/pilot/requests/${esc(saved.id)}/invoice">Download invoice</a>
+    </div>
+  </section>`;
+}
+
+async function loadPilot(saved) {
+  const offer = await api("/api/pilot/offer");
+  const history = await api("/api/pilot/requests");
+  const runs = await api("/api/runs");
+  const hasReport = (runs.runs || []).length > 0;
+  main.innerHTML = `<section class="hero">
+      <p class="badge">PILOT AND BILLING</p>
+      <h1>Free audit first. Paid pilot and billing after.</h1>
+      <p class="lead">The free audit runs on your CSV or JSON export and shows the deterministic findings and executive summary report. A paid pilot is $1,000 to $1,500 and covers a 30-day audit cadence.</p>
+    </section>
+    <section class="grid two">
+      <article class="card">
+        <h2>$1,000 Single-Engine Pilot</h2>
+        <p>Choice of LeakGuard, KYCGuard, or AMLGuard. 30-day audit cadence on client exports.</p>
+      </article>
+      <article class="card">
+        <h2>$1,500 Full GuardSuite Pilot</h2>
+        <p>All 3 engines plus cross-engine correlation. 30-day audit cadence.</p>
+      </article>
+    </section>
+    ${hasReport ? `<p class="notice">An audit report is already saved in this workspace. You can request a paid pilot now.</p>` : `<p class="notice">Run a free audit first so the findings and executive summary report are ready. You can still submit a pilot request from this tab.</p>`}
+    ${saved ? pilotConfirmation(saved) : ""}
+    <div class="grid two" style="margin-top:16px">
+      ${pilotForm(offer, state.company || {})}
+      <section class="card">
+        <h2>Saved pilot requests</h2>
+        ${history.requests.length ? `<div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Tier</th><th>Amount</th><th>Payment</th></tr></thead><tbody>
+          ${history.requests.map((row) => `<tr>
+            <td><a href="/api/pilot/requests/${esc(row.id)}/invoice?format=print" target="_blank" rel="noopener">${esc(row.invoice_number)}</a></td>
+            <td>${esc(row.tier_name)}</td>
+            <td>USD ${moneyWhole(row.amount_usd)}</td>
+            <td>${esc(row.payment_label)}</td>
+          </tr>`).join("")}
+        </tbody></table></div>` : `<p class="mute">No pilot request has been saved yet.</p>`}
+      </section>
+    </div>`;
+  const tier = document.getElementById("pilot-tier");
+  const engineWrap = document.getElementById("pilot-engine-wrap");
+  const syncEngine = () => { engineWrap.style.display = tier.value === "single" ? "block" : "none"; };
+  tier.addEventListener("change", syncEngine);
+  syncEngine();
+  document.getElementById("pilot-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.target;
+    const error = document.getElementById("pilot-error");
+    error.textContent = "";
+    try {
+      const created = await api("/api/pilot/requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          company_name: form.company_name.value,
+          contact_name: form.contact_name.value,
+          work_email: form.work_email.value,
+          tier: form.tier.value,
+          engine: form.engine.value,
+          payment_method: form.payment_method.value,
+        }),
+      });
+      await loadPilot(created);
+    } catch (err) {
+      error.textContent = err.message;
+    }
+  });
+}
+
+async function loadPrivacy() {
+  main.innerHTML = `<section class="hero">
+      <p class="badge">PRIVACY</p>
+      <h1>Your workspace data</h1>
+      <p class="lead">Download a copy of the records stored for this company, or delete this account. You can also send a request from the public form.</p>
+      ${reviewNotice()}
+    </section>
+    <section class="grid two">
+      <article class="card">
+        <h2>Download workspace data</h2>
+        <p>The export includes the company profile, saved runs, reviews, audit trail, pilot requests, and the visitor record for this email. It does not include the password hash.</p>
+        <div class="row-actions"><a class="btn" href="/api/privacy/export">Download export</a></div>
+      </article>
+      <form class="card" id="delete-form">
+        <h2>Delete this account</h2>
+        <p>This removes the company workspace, saved runs, reviews, audit trail, pilot requests, sessions, and the visitor record for this email.</p>
+        <label for="delete-password">Password</label>
+        <input id="delete-password" name="password" type="password" autocomplete="current-password" required>
+        <div class="row-actions"><button type="submit" class="secondary">Delete account</button></div>
+        <p class="error" id="privacy-error"></p>
+      </form>
+    </section>
+    <p class="mute">You can also use the <a href="/privacy-request">data request form</a> or email the contact on the <a href="/privacy">privacy policy</a>.</p>`;
+  document.getElementById("delete-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const error = document.getElementById("privacy-error");
+    error.textContent = "";
+    try {
+      await api("/api/privacy/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: event.target.password.value }),
+      });
+      location.href = "/";
+    } catch (err) {
+      error.textContent = err.message;
+    }
+  });
+}
+
+async function loadPrivacyRequests() {
+  const data = await api("/api/privacy/requests");
+  main.innerHTML = `<section class="hero">
+      <p class="badge">OWNER VIEW</p>
+      <h1>Privacy requests</h1>
+      <p class="lead">Access, deletion, and other privacy requests sent to GuardSuite.</p>
+    </section>
+    <div class="table-wrap"><table><thead><tr><th>When</th><th>Email</th><th>Request</th><th>Details</th><th>Status</th></tr></thead><tbody>
+    ${data.requests.map((row) => `<tr>
+      <td>${esc(row.created_at)}</td>
+      <td>${esc(row.email)}</td>
+      <td>${esc(row.request_label)}</td>
+      <td>${esc(row.details || "")}</td>
+      <td>${esc(row.status)}</td>
+    </tr>`).join("") || `<tr><td colspan="5">No privacy requests yet.</td></tr>`}
+    </tbody></table></div>`;
+}
+
+async function loadVisitors() {
+  const data = await api("/api/visitors");
+  main.innerHTML = `<section class="hero">
+      <p class="badge">OWNER VIEW</p>
+      <h1>Visitors</h1>
+      <p class="lead">People who signed in to GuardSuite, with the first sign-in, the latest activity, and the sign-in count.</p>
+    </section>
+    <div class="table-wrap"><table><thead><tr><th>Email</th><th>Company or name</th><th>First sign-in</th><th>Last active</th><th>Sign-ins</th></tr></thead><tbody>
+    ${data.visitors.map((row) => `<tr>
+      <td>${esc(row.email)}</td>
+      <td>${esc(row.company_name || "")}</td>
+      <td>${esc(row.first_sign_in_at)}</td>
+      <td>${esc(row.last_active_at)}</td>
+      <td>${esc(row.sign_in_count)}</td>
+    </tr>`).join("") || `<tr><td colspan="5">No sign-ins recorded yet.</td></tr>`}
+    </tbody></table></div>`;
+}
+
 async function loadAudit() {
   const data = await api("/api/audit");
   const ok = data.verification.ok;
@@ -554,18 +804,31 @@ async function boot() {
     const me = await api("/api/me");
     state.company = me.company;
     companyLine.textContent = me.company.name;
+    const visitorsLink = document.getElementById("visitors-link");
+    if (visitorsLink) visitorsLink.hidden = !me.owner;
+    const privacyRequestsLink = document.getElementById("privacy-requests-link");
+    if (privacyRequestsLink) privacyRequestsLink.hidden = !me.owner;
   } catch (err) {
     return;
   }
   const route = routeName();
   state.filter = "ALL";
   state.selected = null;
-  if (route === "overview") await loadOverview();
-  else if (["leakguard", "kycguard", "amlguard"].includes(route)) await loadModule(route);
-  else if (route === "history") await loadHistory();
-  else if (route === "audit") await loadAudit();
-  else if (route === "mcp") await loadMcp();
-  else await loadOverview();
+  try {
+    if (route === "overview") await loadOverview();
+    else if (["leakguard", "kycguard", "amlguard"].includes(route)) await loadModule(route);
+    else if (route === "history") await loadHistory();
+    else if (route === "audit") await loadAudit();
+    else if (route === "mcp") await loadMcp();
+    else if (route === "correlation") await loadCorrelation();
+    else if (route === "pilot") await loadPilot();
+    else if (route === "visitors") await loadVisitors();
+    else if (route === "privacy") await loadPrivacy();
+    else if (route === "privacy-requests") await loadPrivacyRequests();
+    else await loadOverview();
+  } catch (err) {
+    main.innerHTML = `<p class="error">${esc(err.message)}</p>`;
+  }
 }
 
 document.getElementById("logout").addEventListener("click", async () => {

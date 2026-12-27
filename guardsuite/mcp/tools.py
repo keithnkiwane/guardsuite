@@ -152,6 +152,37 @@ TOOLS: list[dict[str, Any]] = [
         ),
     },
     {
+        "name": "guardsuite_correlate_engines",
+        "description": (
+            "Run LeakGuard, KYCGuard, and AMLGuard and correlate entities flagged by more than one engine. "
+            "Matches use account ID, customer ID, and normalized name. Dollar exposure and tiers come only from engine outputs. "
+            "Built-in samples are SYNTHETIC DATA."
+        ),
+        "inputSchema": _schema(
+            {
+                "sample": {
+                    "type": "boolean",
+                    "description": "Run the SYNTHETIC DATA sample, including the overlap cohort, and correlate the engine outputs.",
+                },
+                "leak_records": {
+                    "type": "object",
+                    "description": "Optional LeakGuard billing tables as CSV text or JSON rows.",
+                    "additionalProperties": True,
+                },
+                "kyc_applicants": {
+                    "description": "Optional KYCGuard applicants as a JSON array or CSV text.",
+                },
+                "aml_customers": {
+                    "description": "Optional AMLGuard customers CSV text or JSON rows.",
+                },
+                "aml_transactions": {
+                    "description": "Optional AMLGuard transactions CSV text or JSON rows.",
+                },
+                "pack": {"type": "string", "description": "LeakGuard pack. Defaults to banking."},
+            }
+        ),
+    },
+    {
         "name": "guardsuite_list_capabilities",
         "description": (
             "List GuardSuite engines, MCP tools, input schemas, and the SYNTHETIC DATA disclosure."
@@ -423,6 +454,52 @@ def amlguard_draft_sar(alert: dict | None = None, alert_id: int | None = None, s
     }
 
 
+def guardsuite_correlate_engines(
+    sample: bool = False,
+    leak_records: Any = None,
+    kyc_applicants: Any = None,
+    aml_customers: Any = None,
+    aml_transactions: Any = None,
+    pack: str | None = None,
+) -> dict:
+    from guardsuite import correlation
+
+    supplied = any(value not in (None, "", {}, []) for value in (leak_records, kyc_applicants, aml_customers, aml_transactions))
+    if sample or not supplied:
+        if not sample and not supplied:
+            raise ToolError("Pass sample=true or records for the engines to correlate.")
+        leak = engines.run_workspace_sample("leakguard")
+        kyc = engines.run_workspace_sample("kycguard")
+        aml = engines.run_workspace_sample("amlguard")
+        synthetic = True
+    else:
+        if leak_records in (None, "", {}):
+            raise ToolError("leak_records are required when correlating supplied data.")
+        if kyc_applicants in (None, "", []):
+            raise ToolError("kyc_applicants are required when correlating supplied data.")
+        if aml_customers in (None, "") or aml_transactions in (None, ""):
+            raise ToolError("aml_customers and aml_transactions are required when correlating supplied data.")
+        leak = engines.run_leakguard(pack=pack or engines.LEAK_DEFAULT_PACK, sample=False, files=_leak_files(leak_records))
+        if isinstance(kyc_applicants, str):
+            kyc = engines.run_kycguard_csv(kyc_applicants.encode("utf-8"), "text/csv")
+        elif isinstance(kyc_applicants, list):
+            screened = engines.jsonable(engines._screen_applicants(kyc_applicants))
+            screened["module"] = "kycguard"
+            screened["notice"] = "Applicant records were screened by KYCGuard against synthetic watch lists."
+            kyc = {"summary": engines._kyc_summary(screened), "result": screened, "synthetic": False, "title": "KYCGuard · MCP batch"}
+        else:
+            raise ToolError("kyc_applicants must be a JSON array or CSV text.")
+        aml = engines.run_amlguard_upload(_as_csv(aml_customers, "aml_customers"), _as_csv(aml_transactions, "aml_transactions"))
+        synthetic = False
+    payload = correlation.correlate_runs(leak["result"], kyc["result"], aml["result"], synthetic=synthetic)
+    payload["summaries"] = {
+        "leakguard": leak["summary"],
+        "kycguard": kyc["summary"],
+        "amlguard": aml["summary"],
+    }
+    return payload
+
+
 def guardsuite_list_capabilities() -> dict:
     data = catalog()
     data["leakguard_packs"] = engines.leak_pack_names()
@@ -437,6 +514,7 @@ _HANDLERS = {
     "kycguard_screen_batch": kycguard_screen_batch,
     "amlguard_triage_alerts": amlguard_triage_alerts,
     "amlguard_draft_sar": amlguard_draft_sar,
+    "guardsuite_correlate_engines": guardsuite_correlate_engines,
     "guardsuite_list_capabilities": guardsuite_list_capabilities,
 }
 

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data request · GuardSuite</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230B1F3A'/><rect y='13' width='16' height='3' fill='%23D4AF37'/></svg>">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">Guard<span>Suite</span></a>
+      <div class="nav"><a href="/">Home</a></div>
+      <img class="clientforge-logo" src="/static/clientforge-logo.webp" alt="ClientForge">
+    </div>
+  </header>
+  <main class="wrap legal">
+    <section class="hero">
+      <p class="badge">PRIVACY REQUEST</p>
+      <h1>Ask for a copy of your data or deletion</h1>
+      <p class="lead">Use this form to request access to GuardSuite records, deletion, or to ask another privacy question. You can also email <a href="mailto:keithnkiwane48@gmail.com">keithnkiwane48@gmail.com</a>.</p>
+    </section>
+    <form class="card" id="privacy-request-form">
+      <label for="privacy-email">Email</label>
+      <input id="privacy-email" name="email" type="email" required>
+      <label for="privacy-type">Request</label>
+      <select id="privacy-type" name="request_type" required>
+        <option value="access">Access to my data</option>
+        <option value="deletion">Delete my data</option>
+        <option value="other">Other privacy question</option>
+      </select>
+      <label for="privacy-details">Details</label>
+      <textarea id="privacy-details" name="details" rows="5" maxlength="2000"></textarea>
+      <p class="mute">A signed-in user can also download or delete the current workspace from the Privacy page after sign-in. This public form stores the request so it can be handled. It does not say whether the email already has an account.</p>
+      <p class="error" id="privacy-error"></p>
+      <p class="ok" id="privacy-ok"></p>
+      <div class="row-actions"><button type="submit">Send request</button></div>
+    </form>
+  </main>
+  <footer class="site">
+    <p>GuardSuite is a live system. Findings need human review and are not legal or financial decisions.</p>
+    <nav class="footer-links">
+      <a href="/privacy">Privacy policy</a>
+      <a href="/cookies">Cookies and browser storage</a>
+      <a href="/terms">Terms of use</a>
+      <a href="/disclaimer">Disclaimer</a>
+      <a href="/privacy-request">Request your data or deletion</a>
+      <button type="button" class="linkish" data-consent-open>Cookie preferences</button>
+    </nav>
+  </footer>
+  <script src="/static/consent.js"></script>
+  <script src="/static/privacy-request.js"></script>
+</body>
+</html>

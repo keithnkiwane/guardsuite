@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cookies and browser storage · GuardSuite</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230B1F3A'/><rect y='13' width='16' height='3' fill='%23D4AF37'/></svg>">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">Guard<span>Suite</span></a>
+      <div class="nav"><a href="/">Home</a></div>
+      <img class="clientforge-logo" src="/static/clientforge-logo.webp" alt="ClientForge">
+    </div>
+  </header>
+  <main class="wrap legal">
+    <section class="hero">
+      <p class="badge">COOKIES AND BROWSER STORAGE</p>
+      <h1>What GuardSuite stores in the browser</h1>
+      <p class="lead">This notice lists the cookies, browser storage, and cache behavior of the live GuardSuite system.</p>
+    </section>
+    <article class="card">
+      <h2>Why a cookie is used</h2>
+      <p>GuardSuite does accept and use cookies. After a company signs in, the server sets one essential cookie so later page and API requests can prove that the same browser is signed in. If the browser blocks cookies, sign-in cannot keep the workspace open.</p>
+      <p>The cookie is hidden from page scripts. That is why a person looking at ordinary page storage may not see it, even though the browser is sending it.</p>
+
+      <h2>Cookies set by GuardSuite</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Type</th><th>Purpose</th><th>How long</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>guardsuite_session</code></td>
+            <td>Essential</td>
+            <td>Keeps a signed-in company workspace open. It is HttpOnly and SameSite=Lax. On HTTPS it is marked Secure.</td>
+            <td>14 days, or until sign-out</td>
+          </tr>
+        </tbody>
+      </table></div>
+      <p>GuardSuite does not set advertising cookies, analytics cookies, or third-party tracking cookies.</p>
+
+      <h2>Browser storage</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Where</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>guardsuite_consent</code></td>
+            <td>localStorage</td>
+            <td>Remembers whether you chose Accept or Reject on the cookie notice, so the banner does not need to ask on every page.</td>
+          </tr>
+        </tbody>
+      </table></div>
+      <p>GuardSuite does not use sessionStorage. It does not store company uploads, findings, or passwords in browser storage.</p>
+
+      <h2>Accept and Reject</h2>
+      <p>The cookie notice gives Accept and Reject as equal choices. Either choice is saved in this browser. Sign-in still works if you reject, because the sign-in cookie is required for the workspace. GuardSuite currently has no optional cookies or tracking that would start after Accept. You can change the choice later with Cookie preferences in the footer.</p>
+
+      <h2>Caching</h2>
+      <p>GuardSuite tells the browser and shared caches not to store private company pages or signed-in API responses. Public pages and static files such as styles and scripts may be revalidated by the browser. Those public files do not contain company workspace data.</p>
+      <p>The earlier live system already used the sign-in cookie and already marked private API answers as not for shared caches. It did not show a cookie notice, and it did not use localStorage. That is why the site could look as if it did not accept cookies or cache, even though sign-in depended on the cookie.</p>
+
+      <h2>Change your choice</h2>
+      <p>Use Cookie preferences in the footer, or clear site data in the browser. Clearing the sign-in cookie signs the workspace out.</p>
+    </article>
+  </main>
+  <footer class="site">
+    <p>GuardSuite is a live system. Findings need human review and are not legal or financial decisions.</p>
+    <nav class="footer-links">
+      <a href="/privacy">Privacy policy</a>
+      <a href="/cookies">Cookies and browser storage</a>
+      <a href="/terms">Terms of use</a>
+      <a href="/disclaimer">Disclaimer</a>
+      <a href="/privacy-request">Request your data or deletion</a>
+      <button type="button" class="linkish" data-consent-open>Cookie preferences</button>
+    </nav>
+  </footer>
+  <script src="/static/consent.js"></script>
+</body>
+</html>

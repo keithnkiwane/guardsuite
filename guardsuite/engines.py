@@ -36,6 +36,10 @@ SYNTHETIC_NOTICE = (
     "SYNTHETIC DATA. Sample numbers reflect synthetic test data, not a live bank or client."
 )
 
+LEAK_UPLOAD_BYTES = 4_400_000
+KYC_UPLOAD_BYTES = 1_000_000
+AML_UPLOAD_BYTES = 4_400_000
+
 AML_SAMPLE = {
     "n_customers": 4000,
     "n_tx": 80000,
@@ -164,9 +168,14 @@ def _screen_applicants(applicants: list[dict]) -> dict:
     }
 
 
-def run_kycguard_sample() -> dict:
+def run_kycguard_sample(*, include_overlap: bool = False) -> dict:
     generated = kyc_generate(KYC_SAMPLE["seed"], KYC_SAMPLE["n"], KYC_SAMPLE["profile"])
-    screened = jsonable(_screen_applicants(generated["applicants"]))
+    applicants = list(generated["applicants"])
+    if include_overlap:
+        from .overlap import kyc_overlap_applicants
+
+        applicants.extend(kyc_overlap_applicants())
+    screened = jsonable(_screen_applicants(applicants))
     screened["module"] = "kycguard"
     screened["source"] = "sample"
     screened["notice"] = SYNTHETIC_NOTICE
@@ -444,9 +453,33 @@ def sample_aml_dataset() -> Dataset:
     return _SAMPLE_DATASET
 
 
-def run_amlguard_sample() -> dict:
+def run_amlguard_sample(*, include_overlap: bool = False) -> dict:
     ds = sample_aml_dataset()
+    if include_overlap:
+        from .overlap import append_aml_overlap
+
+        customers, transactions = append_aml_overlap(ds.customers, ds.transactions)
+        days = int(transactions["day"].max()) + 1
+        ds = Dataset(customers, transactions, ds.cases, days)
     return _triage_dataset(ds, synthetic=True, labelled=True, seed=AML_SAMPLE["seed"])
+
+
+def run_workspace_sample(module: str) -> dict:
+    """Synthetic sample used by the sample workspace, including the overlap cohort."""
+    if module == "leakguard":
+        from .overlap import leak_sample_files
+
+        payload = run_leakguard(pack=LEAK_DEFAULT_PACK, sample=False, files=leak_sample_files(), as_of="2026-06-29")
+        payload["synthetic"] = True
+        payload["result"]["synthetic"] = True
+        payload["result"]["notice"] = SYNTHETIC_NOTICE
+        payload["title"] = "LeakGuard · Banking"
+        return payload
+    if module == "kycguard":
+        return run_kycguard_sample(include_overlap=True)
+    if module == "amlguard":
+        return run_amlguard_sample(include_overlap=True)
+    raise EngineError("Unknown sample module.")
 
 
 def run_amlguard_upload(customers_csv: bytes, transactions_csv: bytes) -> dict:

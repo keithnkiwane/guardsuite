@@ -14,5 +14,8 @@ dependencies = [
     "psycopg[binary]>=3.2",
 ]
 
+[tool.setuptools.package-data]
+guardsuite = ["sample_template.json.gz", "static/*", "static/**/*"]
+
 [tool.vercel]
 entrypoint = "guardsuite.app:app"

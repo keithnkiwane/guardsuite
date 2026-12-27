@@ -30,6 +30,7 @@ def test_mcp_tools_list():
         "kycguard_screen_batch",
         "amlguard_triage_alerts",
         "amlguard_draft_sar",
+        "guardsuite_correlate_engines",
         "guardsuite_list_capabilities",
     ]
     response = rpc("tools/list")
@@ -114,6 +115,7 @@ def test_mcp_catalog_endpoint(client):
     names = [tool["name"] for tool in body["tools"]]
     assert "leakguard_run_audit" in names
     assert "amlguard_draft_sar" in names
+    assert "guardsuite_correlate_engines" in names
     assert body["command"] == "python -m guardsuite.mcp"
     assert "SYNTHETIC DATA" in body["notice"]
 
