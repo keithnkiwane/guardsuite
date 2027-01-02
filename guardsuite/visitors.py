@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 
 from . import auth, db
 
@@ -10,11 +11,30 @@ def owner_email() -> str:
     return auth.normalize_email(os.environ.get("GUARDSUITE_OWNER_EMAIL", ""))
 
 
+def owner_password() -> str:
+    return os.environ.get("GUARDSUITE_OWNER_PASSWORD", "")
+
+
 def is_owner(company: dict | None) -> bool:
     expected = owner_email()
     if not company or not expected:
         return False
     return auth.normalize_email(company.get("email") or "") == expected
+
+
+def owner_password_matches(password: str) -> bool:
+    expected = owner_password()
+    given = password or ""
+    if not expected or not given:
+        return False
+    if len(given) != len(expected):
+        secrets.compare_digest(expected.encode(), expected.encode())
+        return False
+    return secrets.compare_digest(given.encode(), expected.encode())
+
+
+def owner_pages_open(company: dict | None) -> bool:
+    return bool(company and is_owner(company) and company.get("owner_unlocked") and owner_password())
 
 
 def record_sign_in(email: str, company_name: str = "") -> None:

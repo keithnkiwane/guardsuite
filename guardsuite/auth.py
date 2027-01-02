@@ -92,7 +92,7 @@ def company_from_token(token: str | None) -> dict | None:
     if not token:
         return None
     row = db.query_one(
-        "SELECT c.id, c.name, c.email, c.is_sample, c.created_at, s.expires_at "
+        "SELECT c.id, c.name, c.email, c.is_sample, c.created_at, s.expires_at, s.owner_unlocked "
         "FROM sessions s JOIN companies c ON c.id = s.company_id WHERE s.id = ?",
         (hash_token(token),),
     )
@@ -101,7 +101,14 @@ def company_from_token(token: str | None) -> dict | None:
     if row["expires_at"] < iso():
         db.execute("DELETE FROM sessions WHERE id = ?", (hash_token(token),))
         return None
-    return {k: row[k] for k in ("id", "name", "email", "is_sample", "created_at")}
+    company = {k: row[k] for k in ("id", "name", "email", "is_sample", "created_at")}
+    company["owner_unlocked"] = bool(row["owner_unlocked"])
+    return company
+
+
+def unlock_owner(token: str | None) -> None:
+    if token:
+        db.execute("UPDATE sessions SET owner_unlocked = 1 WHERE id = ?", (hash_token(token),))
 
 
 def destroy_session(token: str | None) -> None:

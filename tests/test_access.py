@@ -48,6 +48,13 @@ def test_visitors_view_is_owner_only(client):
     me = client.get("/api/me")
     assert me.status_code == 200
     assert me.json()["owner"] is True
+    assert me.json()["owner_unlocked"] is False
+    locked = client.get("/api/visitors")
+    assert locked.status_code == 403
+    bad = client.post("/api/owner/unlock", json={"password": "wrong-owner-password"})
+    assert bad.status_code == 403
+    unlocked = client.post("/api/owner/unlock", json={"password": "owner-password-for-tests"})
+    assert unlocked.status_code == 200, unlocked.text
     allowed = client.get("/api/visitors")
     assert allowed.status_code == 200, allowed.text
     emails = {row["email"] for row in allowed.json()["visitors"]}

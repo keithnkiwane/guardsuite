@@ -1,0 +1,1 @@
+ALTER TABLE sessions ADD COLUMN owner_unlocked INTEGER NOT NULL DEFAULT 0;

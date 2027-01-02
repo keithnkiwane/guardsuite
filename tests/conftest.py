@@ -13,6 +13,7 @@ def client(tmp_path, monkeypatch):
     db_path = tmp_path / "test.sqlite"
     monkeypatch.setenv("GUARDSUITE_SQLITE", str(db_path))
     monkeypatch.setenv("GUARDSUITE_OWNER_EMAIL", "owner@guardsuite.test")
+    monkeypatch.setenv("GUARDSUITE_OWNER_PASSWORD", "owner-password-for-tests")
     monkeypatch.delenv("DATABASE_URL", raising=False)
     db.reset_for_tests()
     _hits.clear()

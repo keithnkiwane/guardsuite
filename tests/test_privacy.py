@@ -134,6 +134,10 @@ def test_signed_in_export_and_owner_privacy_list(client):
         json={"email": "export@northwind.test", "request_type": "deletion", "details": "Please delete."},
     )
     signup(client, email=OWNER_EMAIL, name="Owner Account")
+    locked = client.get("/api/privacy/requests")
+    assert locked.status_code == 403
+    unlocked = client.post("/api/owner/unlock", json={"password": "owner-password-for-tests"})
+    assert unlocked.status_code == 200, unlocked.text
     allowed = client.get("/api/privacy/requests")
     assert allowed.status_code == 200, allowed.text
     emails = {row["email"] for row in allowed.json()["requests"]}
@@ -151,6 +155,20 @@ def test_account_deletion_requires_password_and_removes_workspace(client):
     assert client.get("/api/me").status_code == 401
     login = client.post("/api/login", json={"email": "gone@northwind.test", "password": "correct-horse"})
     assert login.status_code == 401
+
+
+def test_owner_unlock_stays_closed_without_the_owner_password(client, monkeypatch):
+    signup(client, email="prospect@northwind.test", name="Prospect Ltd")
+    denied = client.post("/api/owner/unlock", json={"password": "owner-password-for-tests"})
+    assert denied.status_code == 403
+    client.post("/api/logout")
+
+    signup(client, email=OWNER_EMAIL, name="Owner Account")
+    monkeypatch.delenv("GUARDSUITE_OWNER_PASSWORD", raising=False)
+    missing = client.post("/api/owner/unlock", json={"password": "owner-password-for-tests"})
+    assert missing.status_code == 403
+    assert client.get("/api/visitors").status_code == 403
+    assert client.get("/api/privacy/requests").status_code == 403
 
 
 def test_workspace_pages_include_upload_and_review_notices():

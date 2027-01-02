@@ -215,7 +215,12 @@ def create_app(*, skip_seed: bool = False) -> FastAPI:
         company = _company(request)
         if not company:
             return _json(401, {"error": "signed out"})
-        return {"company": company, "owner": visitors.is_owner(company)}
+        public_company = {k: company[k] for k in ("id", "name", "email", "is_sample", "created_at")}
+        return {
+            "company": public_company,
+            "owner": visitors.is_owner(company),
+            "owner_unlocked": visitors.owner_pages_open(company),
+        }
 
     @app.post("/api/signup")
     async def signup(request: Request):
@@ -571,8 +576,8 @@ def create_app(*, skip_seed: bool = False) -> FastAPI:
         company = _require(request)
         if isinstance(company, JSONResponse):
             return company
-        if not visitors.is_owner(company):
-            return _json(403, {"error": "Only the GuardSuite owner can view sign-ins."})
+        if not visitors.owner_pages_open(company):
+            return _json(403, {"error": "Enter the owner password to open this page."})
         return {"visitors": visitors.list_visitors()}
 
     @app.post("/api/privacy/requests")
@@ -597,9 +602,24 @@ def create_app(*, skip_seed: bool = False) -> FastAPI:
         company = _require(request)
         if isinstance(company, JSONResponse):
             return company
-        if not visitors.is_owner(company):
-            return _json(403, {"error": "Only the GuardSuite owner can view privacy requests."})
+        if not visitors.owner_pages_open(company):
+            return _json(403, {"error": "Enter the owner password to open this page."})
         return {"requests": privacy.list_requests()}
+
+    @app.post("/api/owner/unlock")
+    async def owner_unlock(request: Request):
+        company = _require(request)
+        if isinstance(company, JSONResponse):
+            return company
+        if _limited(f"owner-unlock:{_client_ip(request)}", 8):
+            return _json(429, {"error": "Too many attempts. Wait a minute and try again."})
+        if not visitors.is_owner(company):
+            return _json(403, {"error": "Only the GuardSuite owner can open this page."})
+        body = await request.json()
+        if not visitors.owner_password_matches(str(body.get("password") or "")):
+            return _json(403, {"error": "Owner password is incorrect."})
+        auth.unlock_owner(request.cookies.get(auth.SESSION_COOKIE))
+        return {"ok": True, "owner_unlocked": True}
 
     @app.get("/api/privacy/export")
     def privacy_export(request: Request):

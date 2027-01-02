@@ -1,6 +1,6 @@
 const main = document.getElementById("main");
 const companyLine = document.getElementById("company-line");
-const state = { company: null, run: null, filter: "ALL", selected: null };
+const state = { company: null, run: null, filter: "ALL", selected: null, ownerUnlocked: false };
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
@@ -750,7 +750,46 @@ async function loadPrivacy() {
   });
 }
 
+function ownerUnlockForm(nextRoute) {
+  return `<section class="hero">
+      <p class="badge">OWNER VIEW</p>
+      <h1>Owner password required</h1>
+      <p class="lead">Sign-in is not enough for this page. Enter the owner password to continue.</p>
+    </section>
+    <form class="card" id="owner-unlock-form">
+      <label for="owner-password">Owner password</label>
+      <input id="owner-password" name="password" type="password" autocomplete="current-password" required>
+      <div class="row-actions"><button type="submit">Open owner page</button></div>
+      <p class="error" id="owner-unlock-error"></p>
+    </form>`;
+}
+
+function bindOwnerUnlock(nextRoute) {
+  document.getElementById("owner-unlock-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const error = document.getElementById("owner-unlock-error");
+    error.textContent = "";
+    try {
+      await api("/api/owner/unlock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: event.target.password.value }),
+      });
+      state.ownerUnlocked = true;
+      if (nextRoute === "privacy-requests") await loadPrivacyRequests();
+      else await loadVisitors();
+    } catch (err) {
+      error.textContent = err.message;
+    }
+  });
+}
+
 async function loadPrivacyRequests() {
+  if (!state.ownerUnlocked) {
+    main.innerHTML = ownerUnlockForm("privacy-requests");
+    bindOwnerUnlock("privacy-requests");
+    return;
+  }
   const data = await api("/api/privacy/requests");
   main.innerHTML = `<section class="hero">
       <p class="badge">OWNER VIEW</p>
@@ -769,6 +808,11 @@ async function loadPrivacyRequests() {
 }
 
 async function loadVisitors() {
+  if (!state.ownerUnlocked) {
+    main.innerHTML = ownerUnlockForm("visitors");
+    bindOwnerUnlock("visitors");
+    return;
+  }
   const data = await api("/api/visitors");
   main.innerHTML = `<section class="hero">
       <p class="badge">OWNER VIEW</p>
@@ -808,6 +852,7 @@ async function boot() {
     if (visitorsLink) visitorsLink.hidden = !me.owner;
     const privacyRequestsLink = document.getElementById("privacy-requests-link");
     if (privacyRequestsLink) privacyRequestsLink.hidden = !me.owner;
+    state.ownerUnlocked = !!me.owner_unlocked;
   } catch (err) {
     return;
   }
